@@ -93,6 +93,33 @@
 
     map.on('click', (event) => setPick(event.latlng));
 
+    // GPS des Handys nutzen: praktisch für Mitarbeiter direkt auf dem Vorfeld.
+    const locateButton = document.getElementById('locate-me');
+    if (!navigator.geolocation) {
+        locateButton.hidden = true;
+    }
+    locateButton.addEventListener('click', () => {
+        locateButton.disabled = true;
+        locateButton.textContent = 'Standort wird ermittelt …';
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const latlng = L.latLng(position.coords.latitude, position.coords.longitude);
+                setPick(latlng);
+                if (bounds.contains(latlng)) {
+                    map.setView(latlng, 17);
+                }
+                locateButton.disabled = false;
+                locateButton.textContent = 'Meinen Standort verwenden';
+            },
+            () => {
+                coordsText.textContent = 'Standort nicht verfügbar. Bitte auf die Karte klicken.';
+                locateButton.disabled = false;
+                locateButton.textContent = 'Meinen Standort verwenden';
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+        );
+    });
+
     // Nach einem Validierungsfehler den gewählten Ort wieder anzeigen.
     if (latInput.value && lngInput.value) {
         setPick(L.latLng(parseFloat(latInput.value), parseFloat(lngInput.value)));

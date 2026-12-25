@@ -25,8 +25,10 @@
             @auth
                 <nav class="nav__links" aria-label="Hauptmenü">
                     <a href="{{ route('map') }}" @if (request()->routeIs('map')) aria-current="page" @endif>Karte</a>
+                    <a href="{{ route('reports.mine') }}" @if (request()->routeIs('reports.mine')) aria-current="page" @endif>Meine Meldungen</a>
                     @can('manage')
                         <a href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>Leitung</a>
+                        <a href="{{ route('users.index') }}" @if (request()->routeIs('users.index')) aria-current="page" @endif>Benutzer</a>
                     @endcan
                 </nav>
                 <div class="nav__user">

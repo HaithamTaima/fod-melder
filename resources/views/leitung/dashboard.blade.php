@@ -43,6 +43,7 @@
         </label>
         <button class="btn btn--small">Filtern</button>
         <a class="btn btn--small btn--line" href="{{ route('dashboard') }}">Zurücksetzen</a>
+        <a class="btn btn--small btn--line filters__export" href="{{ route('dashboard.export', $filters) }}">Als CSV exportieren</a>
     </form>
 
     <div class="card table-wrap">

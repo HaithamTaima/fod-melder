@@ -8,6 +8,7 @@ use App\Models\Report;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -41,6 +42,14 @@ class ReportController extends Controller
         return response()->json($reports->map->toMapArray());
     }
 
+    // Eigene Meldungen der angemeldeten Person mit aktuellem Status.
+    public function mine(Request $request): View
+    {
+        return view('reports.mine', [
+            'reports' => $request->user()->reports()->latest()->paginate(15),
+        ]);
+    }
+
     public function store(StoreReportRequest $request): RedirectResponse
     {
         $report = new Report($request->safe()->except('photo'));
@@ -62,7 +71,7 @@ class ReportController extends Controller
         $this->authorize('view', $report);
 
         return view('reports.show', [
-            'report' => $report->load('reporter'),
+            'report' => $report->load('reporter', 'statusChanges.user'),
             'statuses' => ReportStatus::cases(),
         ]);
     }
@@ -85,12 +94,29 @@ class ReportController extends Controller
 
         $data = $request->validate([
             'status' => ['required', Rule::enum(ReportStatus::class)],
+            'note' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $report->status = ReportStatus::from($data['status']);
-        $report->resolved_at = $report->status === ReportStatus::Resolved ? now() : null;
-        $report->save();
+        $new = ReportStatus::from($data['status']);
 
-        return back()->with('success', "Status von Meldung #{$report->id} geändert: {$report->status->label()}.");
+        if ($new === $report->status && empty($data['note'])) {
+            return back()->with('success', "Meldung #{$report->id} hat bereits den Status „{$new->label()}“.");
+        }
+
+        // Status und Verlaufseintrag gemeinsam speichern: entweder beides oder nichts.
+        DB::transaction(function () use ($report, $new, $data, $request) {
+            $report->statusChanges()->create([
+                'user_id' => $request->user()->id,
+                'from_status' => $report->status,
+                'to_status' => $new,
+                'note' => $data['note'] ?? null,
+            ]);
+
+            $report->status = $new;
+            $report->resolved_at = $new === ReportStatus::Resolved ? ($report->resolved_at ?? now()) : null;
+            $report->save();
+        });
+
+        return back()->with('success', "Status von Meldung #{$report->id} geändert: {$new->label()}.");
     }
 }

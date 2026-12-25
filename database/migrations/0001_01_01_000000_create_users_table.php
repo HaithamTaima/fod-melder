@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Tabellen anlegen.
      */
     public function up(): void
     {
@@ -39,7 +39,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Tabellen wieder löschen.
      */
     public function down(): void
     {

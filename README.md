@@ -4,6 +4,8 @@ Ein Meldesystem für den Flughafen: Mitarbeiter melden **Fremdkörper (FOD, Fore
 
 Entwickelt mit Laravel 13, Leaflet und OpenStreetMap.
 
+![Lagekarte mit Meldungen](docs/screenshots/karte.jpg)
+
 ## Funktionen
 
 - **Anmeldung und Registrierung** mit eigenem Login (Session, CSRF-Schutz, Rate Limiting)
@@ -12,8 +14,20 @@ Entwickelt mit Laravel 13, Leaflet und OpenStreetMap.
 - **Meldung per Klick auf die Karte:** Koordinaten werden automatisch übernommen (`decimal(10,7)`)
 - **Foto-Upload** mit Prüfung von Dateityp, Inhalt und Größe
 - **Heatmap** (Leaflet.heat): zeigt, wo sich Meldungen häufen
+- **GPS-Button:** „Meinen Standort verwenden“ übernimmt die Position des Handys
+- **Meine Meldungen:** Mitarbeiter sehen, was aus ihren Meldungen geworden ist
+- **Statusverlauf:** Wer hat wann den Status geändert, mit Bemerkung (Nachweis)
 - **Leitungs-Übersicht:** Kennzahlen, Filter nach Status, Art und Priorität, Status ändern
-- **Feature-Tests** für Login, Rollen, Upload, Validierung und Karten-Daten
+- **CSV-Export** der gefilterten Meldungen für Excel
+- **Benutzerverwaltung:** Die Leitung macht Mitarbeiter zur Leitung oder stuft sie zurück
+- **Deutsche Fehlerseiten** (403, 404, 419, 429, 500)
+- **20 Feature-Tests** für Login, Rollen, Upload, Validierung, Verlauf, Export und Karten-Daten
+
+## Screenshots
+
+| Meldung mit Verlauf | Übersicht für die Leitung |
+|---|---|
+| ![Meldung](docs/screenshots/meldung.jpg) | ![Leitung](docs/screenshots/leitung.jpg) |
 
 ## Sicherheit
 
@@ -25,6 +39,9 @@ Entwickelt mit Laravel 13, Leaflet und OpenStreetMap.
 | Foto-Upload | nur JPG/PNG/WebP, Inhalt wird geprüft (MIME), max. 5 MB, keine SVG |
 | Foto-Speicher | privat in `storage/app/private`, Auslieferung nur nach Login, zufälliger Dateiname |
 | Spam | höchstens 10 Meldungen pro Minute und Person, Login/Registrierung gedrosselt |
+| CSV-Injection | Zellen, die mit = + - @ beginnen, werden im Export entschärft |
+| Nachvollziehbarkeit | Statusänderung und Verlaufseintrag in einer Datenbank-Transaktion |
+| Selbstaussperren | Die Leitung kann die eigene Rolle nicht ändern |
 | XSS | Blade escaped alle Ausgaben, Popups in der Karte werden im JavaScript escaped |
 | CDN | Leaflet wird mit Subresource Integrity (SRI) geladen |
 
@@ -76,7 +93,7 @@ FOD_RADIUS_DEG=0.03
 
 ```
 app/Enums/                 Rollen, Art, Priorität, Status (mit deutschen Bezeichnungen)
-app/Http/Controllers/      ReportController (Karte, Daten, Meldung, Foto, Status), DashboardController
+app/Http/Controllers/      ReportController (Karte, Meldungen, Foto, Status), DashboardController (Übersicht, CSV), UserController
 app/Http/Requests/         StoreReportRequest (alle Prüfungen für neue Meldungen)
 app/Policies/              ReportPolicy
 public/js/karte.js         Leaflet-Karte, Heatmap, Ort per Klick wählen
@@ -87,5 +104,6 @@ config/fod.php             Flughafen und erlaubter Bereich
 
 - PostgreSQL mit PostGIS: Abfragen wie „alle Meldungen im Umkreis von 500 m um die Startbahn“
 - REST-API mit Laravel Sanctum für eine mobile App
-- Benachrichtigung der Leitung bei Meldungen mit hoher Priorität
+- Benachrichtigung der Leitung bei Meldungen mit hoher Priorität (E-Mail oder Push)
+- Fotos beim Hochladen verkleinern
 - Online-Demo

@@ -45,13 +45,25 @@ class DatabaseSeeder extends Seeder
 
             // Ein Teil der Meldungen ist schon bearbeitet.
             if ($i % 3 === 0) {
-                $report->status = ReportStatus::Resolved;
-                $report->resolved_at = now()->subHours($i * 4);
-                $report->save();
+                $this->changeStatus($report, $manager, ReportStatus::Resolved, 'Erledigt, Bereich wieder frei.', $i * 4);
             } elseif ($i % 4 === 0) {
-                $report->status = ReportStatus::InProgress;
-                $report->save();
+                $this->changeStatus($report, $manager, ReportStatus::InProgress, 'Team ist unterwegs.', $i * 4);
             }
         }
+    }
+
+    private function changeStatus(Report $report, User $manager, ReportStatus $status, string $note, int $hoursAgo): void
+    {
+        $report->statusChanges()->forceCreate([
+            'user_id' => $manager->id,
+            'from_status' => $report->status,
+            'to_status' => $status,
+            'note' => $note,
+            'created_at' => now()->subHours($hoursAgo),
+        ]);
+
+        $report->status = $status;
+        $report->resolved_at = $status === ReportStatus::Resolved ? now()->subHours($hoursAgo) : null;
+        $report->save();
     }
 }

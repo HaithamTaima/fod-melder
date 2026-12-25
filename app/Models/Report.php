@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // status und user_id sind nicht fillable: Die setzt nur der Server.
 #[Fillable(['type', 'priority', 'latitude', 'longitude', 'description'])]
@@ -42,6 +43,11 @@ class Report extends Model
     public function reporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(ReportStatusChange::class)->latest('id');
     }
 
     // Filter aus der Anfrage (?status=...&type=...&priority=...), unbekannte Werte werden ignoriert.

@@ -20,6 +20,7 @@
             <div class="field">
                 <span>Ort</span>
                 <p class="coords" id="coords-text">{{ old('latitude') ? old('latitude').', '.old('longitude') : 'Noch kein Ort gewählt – bitte auf die Karte klicken.' }}</p>
+                <button type="button" class="btn btn--small btn--line" id="locate-me">Meinen Standort verwenden</button>
                 <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude') }}">
                 <input type="hidden" name="longitude" id="longitude" value="{{ old('longitude') }}">
                 <x-error name="latitude" />

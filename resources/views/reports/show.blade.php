@@ -31,18 +31,43 @@
             @endif
 
             @can('updateStatus', $report)
-                <form method="POST" action="{{ route('reports.status', $report) }}" class="inline-form">
+                <h2>Status ändern</h2>
+                <form method="POST" action="{{ route('reports.status', $report) }}" class="form status-form">
                     @csrf
                     @method('PATCH')
-                    <label for="status">Status ändern</label>
-                    <select name="status" id="status">
-                        @foreach ($statuses as $status)
-                            <option value="{{ $status->value }}" @selected($report->status === $status)>{{ $status->label() }}</option>
-                        @endforeach
-                    </select>
+                    <label class="field">
+                        <span>Neuer Status</span>
+                        <select name="status">
+                            @foreach ($statuses as $status)
+                                <option value="{{ $status->value }}" @selected($report->status === $status)>{{ $status->label() }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <label class="field">
+                        <span>Bemerkung (optional)</span>
+                        <input name="note" maxlength="500" placeholder="z. B. Teil entfernt, Rollweg wieder frei">
+                        <x-error name="note" />
+                    </label>
                     <button class="btn btn--small">Speichern</button>
                 </form>
             @endcan
+
+            <h2>Verlauf</h2>
+            <ol class="timeline">
+                @foreach ($report->statusChanges as $change)
+                    <li>
+                        <strong>{{ $change->from_status->label() }} → {{ $change->to_status->label() }}</strong>
+                        <span class="muted">{{ $change->user->name }}, {{ $change->created_at->format('d.m.Y H:i') }} Uhr</span>
+                        @if ($change->note)
+                            <p>{{ $change->note }}</p>
+                        @endif
+                    </li>
+                @endforeach
+                <li>
+                    <strong>Gemeldet</strong>
+                    <span class="muted">{{ $report->reporter->name }}, {{ $report->created_at->format('d.m.Y H:i') }} Uhr</span>
+                </li>
+            </ol>
         </div>
 
         <div id="mini-map" class="map map--small" data-lat="{{ $report->latitude }}" data-lng="{{ $report->longitude }}" aria-label="Ort der Meldung"></div>
